@@ -4,7 +4,7 @@
  * Повторното качване на същия одит го заменя изцяло.
  */
 import "./env";
-import { cp, readdir, readFile, rm } from "node:fs/promises";
+import { chmod, cp, readdir, readFile, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
@@ -192,6 +192,18 @@ await rm(filesRoot, { recursive: true, force: true });
 if (existsSync(path.join(dir, "ai", "screens"))) {
   await cp(path.join(dir, "ai", "screens"), path.join(filesRoot, "ai", "screens"), { recursive: true });
 }
+// Приложението работи с друг потребител — файловете трябва да са четими за него.
+async function openUp(p: string): Promise<void> {
+  if (!existsSync(p)) return;
+  const entries = await readdir(p, { withFileTypes: true });
+  await chmod(p, 0o755);
+  for (const e of entries) {
+    const full = path.join(p, e.name);
+    if (e.isDirectory()) await openUp(full);
+    else await chmod(full, 0o644);
+  }
+}
+await openUp(path.dirname(filesRoot));
 
 console.log(
   `Качен одит №${auditId}: ${name} (${domain}) от ${date} · ${vaprosi?.questions.length ?? 0} въпроса · ${answersRaw.length} отговора · ` +
