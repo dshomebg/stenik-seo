@@ -1,0 +1,18 @@
+# Чужди материали: остават само локално
+AI -Course/
+admina/
+vendor-audits/
+
+# Клиентски одити: само локално, после в stenikseo.com
+audits/
+
+# Тайни и локални настройки
+.env
+.env.*
+.claude/settings.local.json
+
+# Системни
+Thumbs.db
+desktop.ini
+.DS_Store
+node_modules/

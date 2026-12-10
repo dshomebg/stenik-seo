@@ -1,0 +1,69 @@
+# Формат на данните от одита
+
+Всички агенти пишат в една папка на одит. По-късно тази папка се качва в stenikseo.com.
+
+## Папка на одит
+
+```
+audits/<домейн>/<ГГГГ-ММ-ДД>/
+  klient.md              входни данни (попълва се преди старта)
+  vaprosi.json           наборът въпроси (одобрен)
+  crawl/                 сурови данни от обхождането
+  ai/otgovori.jsonl      един ред = един отговор на AI система
+  ai/screens/            скрийншоти на отговорите
+  nahodki/<агент>.json   находките на всеки агент
+  report.md              репортът за клиента
+```
+
+Изводът е, че папката `audits/` не влиза в git, защото съдържа клиентски данни.
+
+## klient.md
+
+| Поле | Пример |
+| --- | --- |
+| Бранд и алтернативни имена | Габина; Gabina |
+| Домейн(и) | gabinashop.com |
+| Категория и продукти | дамски обувки и чанти от естествена кожа |
+| Пазар и език | BG, bg |
+| Основни конкуренти | 3–5 бранда |
+| Ключови страници | начална, 2–3 категории, 2–3 продукта, 1 статия |
+| Достъпи | GSC / GA4 / Merchant Center: да или не |
+| Платформа | Magento 2 / друга |
+
+## vaprosi.json
+
+```json
+{ "brand": "…", "date": "ГГГГ-ММ-ДД", "approved": false,
+  "questions": [
+    { "id": "Q01", "text": "…", "type": "branded | non-branded",
+      "stage": "проучване | проблем | сравнение | най-добър | покупка", "source": "GSC | Suggest | PAA | ръчно" } ] }
+```
+
+## ai/otgovori.jsonl (един ред на отговор)
+
+```json
+{ "q": "Q01", "engine": "chatgpt | google-ai-overview | google-ai-mode | gemini | perplexity",
+  "date": "ГГГГ-ММ-ДДTчч:мм", "web_search": true, "answer_text": "…",
+  "mentioned": true, "recommended": false, "position": 3, "sentiment": "положителен | неутрален | отрицателен | смесен",
+  "competitors": ["…"], "citations": [ { "url": "…", "domain": "…", "type": "свой | конкурент | общност | медия | ревю | каталог | друг" } ],
+  "inaccuracies": ["…"], "screenshot": "ai/screens/Q01-chatgpt.png" }
+```
+
+## nahodki/<агент>.json
+
+```json
+{ "agent": "tehnicheski", "site": "…", "date": "ГГГГ-ММ-ДД",
+  "findings": [
+    { "id": "ACC-02", "status": "PASS | WARN | FAIL | N/A", "priority": "P1 | P2 | P3",
+      "url": "…", "extracted": "какво намерихме", "expected": "какво трябва",
+      "evidence": "файл или цитат", "problem": "на български, едно изречение",
+      "fix": "на български, конкретно действие", "owner": "Dev | Content | SEO | Marketing | PR | Ръководство",
+      "effort": "ниско | средно | високо" } ] }
+```
+
+| Правило | Защо |
+| --- | --- |
+| Всяко ID е от `docs/pravila.md` | един източник на истина |
+| Всеки FAIL/WARN има `extracted`, `expected` и `evidence` | без доказателство няма находка |
+| N/A с кратка причина в `problem` | вижда се какво не е проверено и защо |
+| Текстовете за клиента са на български | репортът се сглобява от тях директно |

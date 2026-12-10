@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "WebFetch",
+      "WebSearch",
+      "Bash(git status *)",
+      "Bash(git log *)",
+      "Bash(git diff *)",
+      "Bash(git show *)",
+      "Bash(git remote -v)",
+      "Bash(git branch *)",
+      "Bash(ls *)",
+      "Bash(curl -I *)",
+      "Bash(curl -sI *)",
+      "Bash(python tools/crawl.py *)",
+      "PowerShell(git status *)",
+      "PowerShell(git log *)",
+      "PowerShell(git diff *)",
+      "PowerShell(git show *)",
+      "PowerShell(git remote -v)",
+      "PowerShell(git branch *)",
+      "PowerShell(Get-ChildItem *)",
+      "PowerShell(Get-Content *)",
+      "PowerShell(Test-Path *)",
+      "PowerShell(python tools/crawl.py *)"
+    ],
+    "deny": [
+      "Bash(git push *)",
+      "Bash(git commit *)",
+      "Bash(rm -rf *)",
+      "Bash(docker system prune *)",
+      "PowerShell(git push *)",
+      "PowerShell(git commit *)",
+      "PowerShell(Remove-Item *)"
+    ]
+  }
+}
