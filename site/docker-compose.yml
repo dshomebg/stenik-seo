@@ -1,0 +1,50 @@
+name: stenikseo
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: stenikseo
+      POSTGRES_USER: stenikseo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stenikseo -d stenikseo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: { context: ., target: app }
+    image: stenikseo-app:latest
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://stenikseo:${POSTGRES_PASSWORD}@db:5432/stenikseo
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?}
+      FILES_DIR: /data/files
+    volumes:
+      - files:/data/files
+    ports:
+      - "127.0.0.1:${APP_PORT:-3400}:3400"
+
+  tools:
+    build: { context: ., target: tools }
+    image: stenikseo-tools:latest
+    profiles: ["tools"]
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://stenikseo:${POSTGRES_PASSWORD}@db:5432/stenikseo
+      FILES_DIR: /data/files
+    volumes:
+      - files:/data/files
+      - ./imports:/imports:ro
+
+volumes:
+  db:
+  files:

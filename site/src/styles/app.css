@@ -1,0 +1,84 @@
+/* Наши дребни добавки върху дизайна на admina */
+
+.twin-menu svg,
+.rail-icon svg {
+  flex-shrink: 0;
+}
+
+.kpi-value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.status-badge {
+  display: inline-block;
+  min-width: 3.25rem;
+  text-align: center;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.status-FAIL { background: #fde8e8; color: #c81e1e; }
+.status-WARN { background: #fef3c7; color: #92400e; }
+.status-PASS { background: #def7ec; color: #046c4e; }
+.status-NA { background: #eef0f3; color: #4b5563; }
+
+.finding-row td {
+  vertical-align: top;
+  font-size: 0.875rem;
+}
+
+.answer-text {
+  white-space: pre-wrap;
+  font-size: 0.875rem;
+  max-height: 14rem;
+  overflow: auto;
+}
+
+.report-md {
+  max-width: 60rem;
+  line-height: 1.65;
+}
+.report-md table {
+  width: 100%;
+  margin: 1rem 0;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.report-md th,
+.report-md td {
+  border: 1px solid var(--neutral-200, #e5e7eb);
+  padding: 0.4rem 0.6rem;
+}
+.report-md h1, .report-md h2, .report-md h3 { margin-top: 1.5rem; }
+
+.login-wrap {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--neutral-50, #f6f7fb);
+  padding: 1rem;
+}
+.login-card {
+  width: 100%;
+  max-width: 26rem;
+}
+
+.nav-tabs-app {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.nav-tabs-app a {
+  padding: 0.5rem 1rem;
+  border-radius: 0.75rem;
+  color: var(--text-secondary-light, #4b5563);
+  text-decoration: none;
+  font-weight: 500;
+}
+.nav-tabs-app a.active {
+  background: var(--primary-600, #487fff);
+  color: #fff;
+}
