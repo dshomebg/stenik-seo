@@ -6,3 +6,7 @@ data
 !.env.example
 Dockerfile
 docker-compose*.yml
+
+backups
+imports
+.release*
