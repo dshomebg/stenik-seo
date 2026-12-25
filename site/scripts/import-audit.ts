@@ -1,7 +1,8 @@
 /**
  * Качва папка с одит в базата.
- *   npm run import -- <път до audits/<домейн>/<ГГГГ-ММ-ДД>> [--publish]
- * Повторното качване на същия одит го заменя изцяло.
+ *   npm run import -- <път до audits/<домейн>/<ГГГГ-ММ-ДД>>
+ * Одитът винаги влиза като чернова; клиентът го вижда след одобрение в панела.
+ * Повторното качване на същия одит го заменя изцяло и го връща в чернова.
  */
 import "./env";
 import { chmod, cp, readdir, readFile, rm } from "node:fs/promises";
@@ -13,10 +14,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "../src/db/schema";
 
-const { positionals, values } = parseArgs({
-  allowPositionals: true,
-  options: { publish: { type: "boolean", default: false } },
-});
+const { positionals } = parseArgs({ allowPositionals: true });
 const dir = path.resolve(positionals[0] ?? "");
 if (!positionals[0] || !existsSync(dir)) {
   console.error("Посочете папката на одита: audits/<домейн>/<ГГГГ-ММ-ДД>");
@@ -116,7 +114,7 @@ const auditId = await db.transaction(async (tx) => {
     .values({
       clientId: client.id,
       date,
-      status: values.publish ? "published" : "draft",
+      status: "draft",
       reportMd: await readText("report.md"),
       clientMd,
     })
@@ -207,5 +205,5 @@ await openUp(path.dirname(filesRoot));
 
 console.log(
   `Качен одит №${auditId}: ${name} (${domain}) от ${date} · ${vaprosi?.questions.length ?? 0} въпроса · ${answersRaw.length} отговора · ` +
-    `${agentData.reduce((n, a) => n + a.data.findings.length, 0)} находки · ${values.publish ? "публикуван" : "чернова"}`,
+    `${agentData.reduce((n, a) => n + a.data.findings.length, 0)} находки · чернова, чака одобрение в панела`,
 );

@@ -22,6 +22,7 @@ export type Stats = {
   }[];
   statusCounts: Record<"FAIL" | "WARN" | "PASS" | "N/A", number>;
   priorities: { priority: string; FAIL: number; WARN: number; PASS: number }[];
+  sections: { key: string; label: string; FAIL: number; WARN: number; PASS: number; "N/A": number }[];
   owners: Pair[];
   citationTypes: Pair[];
   citationDomains: Pair[];
@@ -125,6 +126,23 @@ export default function AuditOverview({ stats }: { stats: Stats }) {
               labels: ["FAIL", "WARN", "PASS", "N/A"],
               colors: [COLORS.danger, COLORS.warning, COLORS.success, COLORS.neutral],
               plotOptions: { pie: { donut: { size: "65%", labels: { show: true, total: { show: true, label: "Проверки" } } } } },
+            }}
+          />
+        </Card>
+      </div>
+
+      <div className="col-12">
+        <Card title="Находки по раздел">
+          <Chart
+            type="bar"
+            height={280}
+            series={(["FAIL", "WARN", "PASS", "N/A"] as const).map((k) => ({ name: k, data: s.sections.map((x) => x[k]) }))}
+            options={{
+              chart: { stacked: true },
+              colors: [COLORS.danger, COLORS.warning, COLORS.success, COLORS.neutral],
+              plotOptions: { bar: { horizontal: true, borderRadius: 4, barHeight: "55%" } },
+              xaxis: { categories: s.sections.map((x) => x.label) },
+              yaxis: { labels: { maxWidth: 220 } },
             }}
           />
         </Card>

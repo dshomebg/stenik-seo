@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
+import { IMPACTS, SECTIONS, impactOf, sectionLabel, sectionOf } from "@/lib/rules";
 import { StatusBadge } from "./ui";
 
 type Finding = {
@@ -22,6 +23,8 @@ const STATUS_RANK: Record<string, number> = { FAIL: 0, WARN: 1, PASS: 2, "N/A": 
 
 export default function FindingsTable({ findings }: { findings: Finding[] }) {
   const [status, setStatus] = useState("FAIL+WARN");
+  const [section, setSection] = useState("");
+  const [impact, setImpact] = useState("");
   const [priority, setPriority] = useState("");
   const [owner, setOwner] = useState("");
   const [q, setQ] = useState("");
@@ -33,6 +36,8 @@ export default function FindingsTable({ findings }: { findings: Finding[] }) {
     const needle = q.trim().toLowerCase();
     return findings
       .filter((f) => (status === "FAIL+WARN" ? f.status === "FAIL" || f.status === "WARN" : !status || f.status === status))
+      .filter((f) => !section || sectionOf(f.ruleId) === section)
+      .filter((f) => !impact || impactOf(f.ruleId) === impact)
       .filter((f) => !priority || f.priority === priority)
       .filter((f) => !owner || f.owner === owner)
       .filter(
@@ -46,11 +51,27 @@ export default function FindingsTable({ findings }: { findings: Finding[] }) {
           (STATUS_RANK[a.status] ?? 9) - (STATUS_RANK[b.status] ?? 9) ||
           a.ruleId.localeCompare(b.ruleId),
       );
-  }, [findings, status, priority, owner, q]);
+  }, [findings, status, section, impact, priority, owner, q]);
 
   return (
     <>
       <div className="d-flex flex-wrap gap-3 mb-16">
+        <select className="form-select w-auto radius-12" value={section} onChange={(e) => setSection(e.target.value)} aria-label="Раздел">
+          <option value="">Всички раздели</option>
+          {SECTIONS.map((s) => (
+            <option key={s.key} value={s.key}>
+              {s.label}
+            </option>
+          ))}
+        </select>
+        <select className="form-select w-auto radius-12" value={impact} onChange={(e) => setImpact(e.target.value)} aria-label="Влияе на">
+          <option value="">Влияе на: всички</option>
+          {IMPACTS.map((i) => (
+            <option key={i} value={i}>
+              Влияе на: {i}
+            </option>
+          ))}
+        </select>
         <select className="form-select w-auto radius-12" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Статус">
           <option value="FAIL+WARN">FAIL и WARN</option>
           <option value="">Всички статуси</option>
@@ -88,6 +109,8 @@ export default function FindingsTable({ findings }: { findings: Finding[] }) {
           <thead>
             <tr>
               <th>Правило</th>
+              <th>Раздел</th>
+              <th>Влияе на</th>
               <th>Статус</th>
               <th>Приоритет</th>
               <th>Проблем</th>
@@ -101,6 +124,8 @@ export default function FindingsTable({ findings }: { findings: Finding[] }) {
               <Fragment key={f.id}>
                 <tr className="finding-row" style={{ cursor: "pointer" }} onClick={() => setOpen(open === f.id ? null : f.id)}>
                   <td className="text-nowrap fw-semibold">{f.ruleId}</td>
+                  <td>{sectionLabel(f.ruleId)}</td>
+                  <td className="text-nowrap">{impactOf(f.ruleId) ?? "—"}</td>
                   <td>
                     <StatusBadge status={f.status} />
                   </td>
@@ -112,7 +137,7 @@ export default function FindingsTable({ findings }: { findings: Finding[] }) {
                 </tr>
                 {open === f.id && (
                   <tr className="finding-row bg-neutral-50">
-                    <td colSpan={7}>
+                    <td colSpan={9}>
                       {f.url && (
                         <div className="mb-8">
                           <strong>Адрес:</strong> {f.url}

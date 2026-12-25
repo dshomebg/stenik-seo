@@ -3,6 +3,7 @@ import { marked } from "marked";
 import { FileSpreadsheet } from "lucide-react";
 import AuditOverview from "@/components/AuditOverview";
 import FindingsTable from "@/components/FindingsTable";
+import PublishButton from "@/components/PublishButton";
 import { Card, PageTitle, StatusBadge, formatDate } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { ENGINE_LABELS, getAudit } from "@/lib/data";
@@ -47,9 +48,14 @@ export default async function AuditPage({
           </>
         }
         action={
-          <a href={`/api/oditi/${audit.id}/excel`} className="btn btn-outline-primary radius-12 d-inline-flex align-items-center gap-2">
-            <FileSpreadsheet size={18} /> Excel
-          </a>
+          <div className="d-flex flex-wrap gap-2">
+            {user.role === "admin" && (
+              <PublishButton auditId={audit.id} published={audit.status === "published"} clientName={client.name} />
+            )}
+            <a href={`/api/oditi/${audit.id}/excel`} className="btn btn-outline-primary radius-12 d-inline-flex align-items-center gap-2">
+              <FileSpreadsheet size={18} /> Excel
+            </a>
+          </div>
         }
       />
 

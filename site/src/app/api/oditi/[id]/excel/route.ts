@@ -1,6 +1,7 @@
 import writeXlsxFile from "write-excel-file/node";
 import { requireUser } from "@/lib/auth";
 import { ENGINE_LABELS, getAudit } from "@/lib/data";
+import { impactOf, sectionLabel } from "@/lib/rules";
 
 type Cell = { value: string | number | null; fontWeight?: "bold" } | null;
 
@@ -36,12 +37,17 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       cell(e.visibilityNonBranded),
       cell(e.visibilityBranded),
     ]),
+    [null, null],
+    head(["Раздел", "FAIL", "WARN", "PASS", "N/A"]),
+    ...d.stats.sections.map((s) => [cell(s.label), cell(s.FAIL), cell(s.WARN), cell(s.PASS), cell(s["N/A"])]),
   ];
 
   const findings: Cell[][] = [
-    head(["Правило", "Агент", "Статус", "Приоритет", "Адрес", "Проблем", "Какво да се направи", "Отговорник", "Усилие", "Намерено", "Очаквано"]),
+    head(["Правило", "Раздел", "Влияе на", "Агент", "Статус", "Приоритет", "Адрес", "Проблем", "Какво да се направи", "Отговорник", "Усилие", "Намерено", "Очаквано"]),
     ...d.findings.map((f) => [
       cell(f.ruleId),
+      cell(sectionLabel(f.ruleId)),
+      cell(impactOf(f.ruleId)),
       cell(f.agent),
       cell(f.status),
       cell(f.priority),
@@ -83,7 +89,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const w = (n: number[]) => n.map((width) => ({ width }));
   const buffer = await writeXlsxFile([
     { sheet: "Обобщение", data: summary, columns: w([34, 22, 12, 12, 12, 16, 14]), stickyRowsCount: 1 },
-    { sheet: "Находки", data: findings, columns: w([10, 14, 8, 9, 40, 60, 60, 14, 10, 50, 50]), stickyRowsCount: 1 },
+    { sheet: "Находки", data: findings, columns: w([10, 28, 11, 14, 8, 9, 40, 60, 60, 14, 10, 50, 50]), stickyRowsCount: 1 },
     { sheet: "AI отговори", data: answers, columns: w([8, 40, 18, 10, 11, 9, 12, 30, 80]), stickyRowsCount: 1 },
     { sheet: "Цитати", data: cits, columns: w([8, 18, 28, 12, 70]), stickyRowsCount: 1 },
   ] as never).toBuffer();

@@ -17,7 +17,7 @@ cp .env.example .env          # попълни паролите
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db
 npm install
 npm run db:migrate
-npm run import -- ../audits/<домейн>/<ГГГГ-ММ-ДД> --publish
+npm run import -- ../audits/<домейн>/<ГГГГ-ММ-ДД>
 npm run user:add -- --email a@b.bg --name "Име" --role admin
 npm run dev                   # http://localhost:3400
 ```
@@ -26,7 +26,7 @@ npm run dev                   # http://localhost:3400
 
 | Команда | Какво прави |
 | --- | --- |
-| `npm run import -- <папка> [--publish]` | качва одит; без `--publish` е чернова, видима само за екипа |
+| `npm run import -- <папка>` | качва одит, винаги като чернова; публикува се от admin с бутона „Одобри и публикувай“; повторно качване го връща в чернова |
 | `npm run user:add -- --role client --domain <домейн> ...` | профил за клиент; вижда само публикуваните одити на своя домейн |
 | `npm run db:generate` | нова миграция след промяна в `src/db/schema.ts` |
 

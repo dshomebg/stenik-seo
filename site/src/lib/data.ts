@@ -2,6 +2,7 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { db, schema } from "@/db";
 import type { SessionUser } from "./auth";
+import { SECTIONS, sectionOf } from "./rules";
 
 const { clients, audits, questions, answers, citations, findings } = schema;
 
@@ -113,6 +114,12 @@ export function computeStats(qs: Q[], ans: A[], fs: F[], cits: C[]) {
     PASS: fs.filter((f) => f.priority === p && f.status === "PASS").length,
   }));
 
+  const sections = SECTIONS.map(({ key, label }) => {
+    const list = fs.filter((f) => sectionOf(f.ruleId) === key);
+    const n = (status: string) => list.filter((f) => f.status === status).length;
+    return { key, label, FAIL: n("FAIL"), WARN: n("WARN"), PASS: n("PASS"), "N/A": n("N/A") };
+  });
+
   const competitors = countBy(
     ans.flatMap((a) => a.competitors.map((c) => ({ c }))),
     (x) => x.c,
@@ -127,6 +134,7 @@ export function computeStats(qs: Q[], ans: A[], fs: F[], cits: C[]) {
     byEngine,
     statusCounts,
     priorities,
+    sections,
     owners: countBy(fs.filter((f) => f.status === "FAIL" || f.status === "WARN"), (f) => f.owner),
     citationTypes: countBy(cits, (c) => c.type),
     citationDomains: countBy(cits, (c) => c.domain).slice(0, 10),
