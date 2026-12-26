@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Fragment, useEffect, useState } from "react";
 import {
+  Bot,
   Building2,
   ChartColumn,
   FileSearch,
+  FileText,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -14,11 +16,21 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Sun,
+  ShieldCheck,
   Users,
+  Wrench,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { SECTIONS, type SectionKey } from "@/lib/rules";
 
-type Item = { href: string; label: string; icon: React.ReactNode };
+const SECTION_ICONS: Record<SectionKey, React.ReactNode> = {
+  ai: <Bot size={18} />,
+  tech: <Wrench size={18} />,
+  content: <FileText size={18} />,
+  trust: <ShieldCheck size={18} />,
+};
+
+type Item = { href: string; query?: string; label: string; icon: React.ReactNode; heading?: string };
 type Group = { key: string; label: string; icon: React.ReactNode; items: Item[] };
 
 export default function Shell({
@@ -30,6 +42,9 @@ export default function Shell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  // Разделите остават на одита, който се гледа в момента.
+  const searchParams = useSearchParams();
+  const auditId = pathname.match(/^\/oditi\/(\d+)/)?.[1] ?? searchParams.get("odit");
 
   const groups: Group[] = [
     {
@@ -39,6 +54,13 @@ export default function Shell({
       items: [
         { href: "/", label: "Табло", icon: <ChartColumn size={18} /> },
         { href: "/oditi", label: "Одити", icon: <FileSearch size={18} /> },
+        ...SECTIONS.map((s, n) => ({
+          href: `/razdel/${s.key}`,
+          query: auditId ? `?odit=${auditId}` : "",
+          label: s.label,
+          icon: SECTION_ICONS[s.key],
+          heading: n === 0 ? "Раздели" : undefined,
+        })),
       ],
     },
   ];
@@ -60,7 +82,10 @@ export default function Shell({
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => setMenu(activeGroup), [activeGroup]);
-  useEffect(() => setMobileOpen(false), [pathname]);
+  useEffect(() => {
+    setMobileOpen(false);
+    window.scrollTo(0, 0);
+  }, [pathname]);
   useEffect(() => {
     document.body.classList.toggle("twin-collapsed", collapsed);
   }, [collapsed]);
@@ -129,12 +154,15 @@ export default function Shell({
             {groups.map((g) => (
               <ul key={g.key} className={`twin-menu${menu === g.key ? " active" : ""}`}>
                 {g.items.map((i) => (
-                  <li key={i.href} className={isActive(i.href) ? "active" : ""}>
-                    <Link href={i.href}>
-                      {i.icon}
-                      <span>{i.label}</span>
-                    </Link>
-                  </li>
+                  <Fragment key={i.href}>
+                    {i.heading && <li className="twin-menu__heading">{i.heading}</li>}
+                    <li className={isActive(i.href) ? "active" : ""}>
+                      <Link href={i.href + (i.query ?? "")}>
+                        {i.icon}
+                        <span>{i.label}</span>
+                      </Link>
+                    </li>
+                  </Fragment>
                 ))}
               </ul>
             ))}

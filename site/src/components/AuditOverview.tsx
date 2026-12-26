@@ -61,6 +61,62 @@ function Empty() {
   return <div className="text-secondary-light text-sm py-24">Няма данни.</div>;
 }
 
+function VisibilityCard({ s }: { s: Stats }) {
+  return (
+    <Card title="Видимост по AI система">
+      {s.byEngine.length ? (
+        <Chart
+          type="bar"
+          height={320}
+          series={[
+            { name: "Общи въпроси", data: s.byEngine.map((e) => e.visibilityNonBranded) },
+            { name: "С името на марката", data: s.byEngine.map((e) => e.visibilityBranded) },
+          ]}
+          options={{
+            colors: [COLORS.primary, COLORS.success],
+            plotOptions: { bar: { borderRadius: 6, columnWidth: "45%" } },
+            xaxis: { categories: s.byEngine.map((e) => e.label) },
+            yaxis: { max: 100, labels: { formatter: (v) => `${Math.round(v)}%` } },
+            dataLabels: { enabled: true, formatter: (v) => `${v}%` },
+            tooltip: { y: { formatter: (v) => `${v}%` } },
+          }}
+        />
+      ) : (
+        <Empty />
+      )}
+    </Card>
+  );
+}
+
+function CompetitorCards({ s }: { s: Stats }) {
+  return (
+    <>
+      <div className="col-xxl-6">
+        <Card title="Конкуренти в отговорите (топ 10)">
+          <HBar data={s.competitors} color={COLORS.warning} />
+        </Card>
+      </div>
+      <div className="col-xxl-6">
+        <Card title="Цитирани сайтове (топ 10)">
+          <HBar data={s.citationDomains} color={COLORS.cyan} />
+        </Card>
+      </div>
+    </>
+  );
+}
+
+/** Графиките за раздел „AI видимост“. */
+export function AiCharts({ stats }: { stats: Stats }) {
+  return (
+    <div className="row gy-20-px mb-24">
+      <div className="col-12">
+        <VisibilityCard s={stats} />
+      </div>
+      <CompetitorCards s={stats} />
+    </div>
+  );
+}
+
 export default function AuditOverview({ stats }: { stats: Stats }) {
   const s = stats;
   const findingsTotal = s.statusCounts.FAIL + s.statusCounts.WARN + s.statusCounts.PASS + s.statusCounts["N/A"];
@@ -93,28 +149,7 @@ export default function AuditOverview({ stats }: { stats: Stats }) {
       </div>
 
       <div className="col-xxl-8">
-        <Card title="Видимост по AI система">
-          {s.byEngine.length ? (
-            <Chart
-              type="bar"
-              height={320}
-              series={[
-                { name: "Общи въпроси", data: s.byEngine.map((e) => e.visibilityNonBranded) },
-                { name: "С името на марката", data: s.byEngine.map((e) => e.visibilityBranded) },
-              ]}
-              options={{
-                colors: [COLORS.primary, COLORS.success],
-                plotOptions: { bar: { borderRadius: 6, columnWidth: "45%" } },
-                xaxis: { categories: s.byEngine.map((e) => e.label) },
-                yaxis: { max: 100, labels: { formatter: (v) => `${Math.round(v)}%` } },
-                dataLabels: { enabled: true, formatter: (v) => `${v}%` },
-                tooltip: { y: { formatter: (v) => `${v}%` } },
-              }}
-            />
-          ) : (
-            <Empty />
-          )}
-        </Card>
+        <VisibilityCard s={s} />
       </div>
       <div className="col-xxl-4">
         <Card title="Резултат от проверките">
@@ -173,16 +208,7 @@ export default function AuditOverview({ stats }: { stats: Stats }) {
         </Card>
       </div>
 
-      <div className="col-xxl-6">
-        <Card title="Конкуренти в отговорите (топ 10)">
-          <HBar data={s.competitors} color={COLORS.warning} />
-        </Card>
-      </div>
-      <div className="col-xxl-6">
-        <Card title="Цитирани сайтове (топ 10)">
-          <HBar data={s.citationDomains} color={COLORS.cyan} />
-        </Card>
-      </div>
+      <CompetitorCards s={s} />
 
       <div className="col-xxl-6">
         <Card title="Вид на цитираните източници">

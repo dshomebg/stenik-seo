@@ -2,7 +2,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Card, Kpi, PageTitle, formatDate } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
+import { CHECKS } from "@/lib/checks";
 import { getAudit, listAuditsFor, listClientsWithLatest } from "@/lib/data";
+import { SECTIONS, sectionOf } from "@/lib/rules";
 
 export default async function Home() {
   const user = await requireUser();
@@ -46,6 +48,25 @@ export default async function Home() {
         <div className="col-sm-6 col-xxl-3">
           <Kpi label="Спешни проблеми (P1 FAIL)" value={openP1} />
         </div>
+      </div>
+
+      <div className="row gy-20-px mb-24">
+        {SECTIONS.map((s) => {
+          const sum = (k: "FAIL" | "WARN") =>
+            latest.reduce((n, l) => n + (l.data.stats.sections.find((x) => x.key === s.key)?.[k] ?? 0), 0);
+          return (
+            <div key={s.key} className="col-sm-6 col-xxl-3">
+              <Card title={<Link href={`/razdel/${s.key}`}>{s.label}</Link>}>
+                <p className="text-secondary-light mb-8">{s.question}</p>
+                <div className="fw-semibold">
+                  {latest.length
+                    ? `${sum("FAIL")} проблема · ${sum("WARN")} за внимание`
+                    : `${CHECKS.filter((c) => sectionOf(c.id) === s.key).length} проверки`}
+                </div>
+              </Card>
+            </div>
+          );
+        })}
       </div>
 
       <Card title="Клиенти">

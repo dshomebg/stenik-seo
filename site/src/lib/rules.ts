@@ -3,13 +3,27 @@
  * Източникът на истина е docs/pravila.md (раздел 0а и колоната „Влияе на“); при промяна там се обновява и тук.
  */
 export const SECTIONS = [
-  { key: "ai", label: "AI видимост" },
-  { key: "tech", label: "Техническо SEO" },
-  { key: "content", label: "Съдържание" },
-  { key: "trust", label: "Доверие и външно присъствие" },
+  { key: "ai", label: "AI видимост", question: "Препоръчва ли ме AI?" },
+  { key: "tech", label: "Техническо SEO", question: "Виждат ли ме Google и AI ботовете?" },
+  { key: "content", label: "Съдържание", question: "Отговарям ли на въпросите на купувача?" },
+  { key: "trust", label: "Доверие и външно присъствие", question: "Защо да ми вярват?" },
 ] as const;
 
 export type SectionKey = (typeof SECTIONS)[number]["key"];
+
+/** Подзаглавия вътре в раздела, по началото на кода. */
+export const GROUP_LABELS: Record<string, string> = {
+  VIS: "Видимост в AI системите",
+  MSR: "Измерване на ефекта",
+  ACC: "Достъп и индексиране",
+  TEC: "Техническо състояние",
+  SCH: "Структурирани данни",
+  STR: "Структура на страницата",
+  CNT: "Съдържание, което може да се цитира",
+  TRU: "Доверие",
+  EXT: "Външно присъствие",
+  ECM: "Онлайн магазин",
+};
 
 export const IMPACTS = ["Google", "AI", "и двете"] as const;
 export type Impact = (typeof IMPACTS)[number];
