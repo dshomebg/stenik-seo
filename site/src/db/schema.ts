@@ -172,3 +172,43 @@ export const findings = pgTable(
   },
   (t) => [index("findings_audit").on(t.auditId)],
 );
+
+/* ---------- Ключови думи (попълва ги само екипът) ---------- */
+
+export const keywords = pgTable(
+  "keywords",
+  {
+    id: serial("id").primaryKey(),
+    clientId: integer("client_id")
+      .notNull()
+      .references(() => clients.id, { onDelete: "cascade" }),
+    text: text("text").notNull(),
+    // bot = предложена от бота; client = искана от клиента; serpstat = намерена в справката
+    source: text("source").notNull().default("bot"),
+    requestedByClient: boolean("requested_by_client").notNull().default(false),
+    volume: integer("volume"),
+    difficulty: integer("difficulty"),
+    position: integer("position"),
+    url: text("url"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("keywords_client_text").on(t.clientId, t.text)],
+);
+
+export const reportFiles = pgTable(
+  "report_files",
+  {
+    id: serial("id").primaryKey(),
+    clientId: integer("client_id")
+      .notNull()
+      .references(() => clients.id, { onDelete: "cascade" }),
+    // volumes = търсения на думите; positions = думите, по които сайтът излиза
+    kind: text("kind").notNull(),
+    file: text("file").notNull(),
+    // new = чака прочитане; read = числата са в таблицата
+    status: text("status").notNull().default("new"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("report_files_client").on(t.clientId)],
+);

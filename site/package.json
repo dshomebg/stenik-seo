@@ -10,6 +10,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
     "import": "tsx scripts/import-audit.ts",
+    "keywords": "tsx scripts/import-keywords.ts",
     "checks": "tsx scripts/build-checks.ts",
     "user:add": "tsx scripts/add-user.ts",
     "typecheck": "tsc --noEmit"

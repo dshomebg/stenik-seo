@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AddClient from "@/components/AddClient";
 import { Card, PageTitle, formatDate } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { listClientsWithLatest } from "@/lib/data";
@@ -11,6 +12,11 @@ export default async function ClientsPage() {
   return (
     <>
       <PageTitle title="Клиенти" />
+      <div className="mb-24">
+        <Card title="Нов клиент">
+          <AddClient />
+        </Card>
+      </div>
       <Card>
         <div className="table-responsive">
           <table className="table align-middle mb-0">

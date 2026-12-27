@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  KeyRound,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
@@ -61,6 +62,8 @@ export default function Shell({
           icon: SECTION_ICONS[s.key],
           heading: n === 0 ? "Раздели" : undefined,
         })),
+        // Думите ги попълва само екипът.
+        ...(user.role === "admin" ? [{ href: "/klyuchovi-dumi", label: "Ключови думи", icon: <KeyRound size={18} /> }] : []),
       ],
     },
   ];
