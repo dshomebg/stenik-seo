@@ -1,12 +1,14 @@
+import { existsSync } from "node:fs";
 import Link from "next/link";
 import { marked } from "marked";
-import { FileSpreadsheet } from "lucide-react";
+import { FileSpreadsheet, FileText } from "lucide-react";
 import AuditOverview from "@/components/AuditOverview";
 import FindingsTable from "@/components/FindingsTable";
 import PublishButton from "@/components/PublishButton";
 import { Card, PageTitle, StatusBadge, formatDate } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { ENGINE_LABELS, getAudit } from "@/lib/data";
+import { auditPdfPath } from "@/lib/pdf";
 
 const TABS = [
   { key: "obzor", label: "Обзор" },
@@ -51,6 +53,11 @@ export default async function AuditPage({
           <div className="d-flex flex-wrap gap-2">
             {user.role === "admin" && (
               <PublishButton auditId={audit.id} published={audit.status === "published"} clientName={client.name} />
+            )}
+            {existsSync(auditPdfPath(audit.id)) && (
+              <a href={`/api/oditi/${audit.id}/pdf`} className="btn btn-primary radius-12 d-inline-flex align-items-center gap-2">
+                <FileText size={18} /> Свали PDF
+              </a>
             )}
             <a href={`/api/oditi/${audit.id}/excel`} className="btn btn-outline-primary radius-12 d-inline-flex align-items-center gap-2">
               <FileSpreadsheet size={18} /> Excel

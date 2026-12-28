@@ -190,6 +190,9 @@ await rm(filesRoot, { recursive: true, force: true });
 if (existsSync(path.join(dir, "ai", "screens"))) {
   await cp(path.join(dir, "ai", "screens"), path.join(filesRoot, "ai", "screens"), { recursive: true });
 }
+if (existsSync(path.join(dir, "report.pdf"))) {
+  await cp(path.join(dir, "report.pdf"), path.join(filesRoot, "report.pdf"));
+}
 // Приложението работи с друг потребител — файловете трябва да са четими за него.
 async function openUp(p: string): Promise<void> {
   if (!existsSync(p)) return;
