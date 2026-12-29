@@ -46,7 +46,7 @@ export default async function Home() {
           <Kpi label="Средна видимост (общи въпроси)" value={`${avgVis}%`} />
         </div>
         <div className="col-sm-6 col-xxl-3">
-          <Kpi label="Спешни проблеми (P1 FAIL)" value={openP1} />
+          <Kpi label="Най-важни проблеми (P1)" value={openP1} />
         </div>
       </div>
 

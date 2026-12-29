@@ -142,9 +142,9 @@ export default function AuditOverview({ stats }: { stats: Stats }) {
       </div>
       <div className="col-sm-6 col-xxl-3">
         <Kpi
-          label="Спешни (P1 с FAIL)"
+          label="Най-важни проблеми (P1)"
           value={s.priorities.find((p) => p.priority === "P1")?.FAIL ?? 0}
-          hint="първи в 90-дневния план"
+          hint="с най-висок приоритет в плана"
         />
       </div>
 
